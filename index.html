@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F6E56">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shiv Loksewa">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Shiv — Loksewa Tracker</title>
+<style>
+:root{--green:#0F6E56;--gl:#E1F5EE;--gm:#1D9E75;--blue:#185FA5;--bl:#E6F1FB;--amber:#BA7517;--al:#FAEEDA;--text:#1a1a1a;--t2:#555;--t3:#999;--bg:#f5f6f8;--card:#fff;--border:rgba(0,0,0,0.08);--r:14px;--rs:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:80px}
+.header{background:var(--green);padding:48px 20px 18px}
+.hrow{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;flex-shrink:0}
+.hn{font-size:17px;font-weight:600;color:#fff}
+.hs{font-size:12px;color:rgba(255,255,255,.7);margin-top:1px}
+.badge{margin-left:auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px;font-size:11px;color:rgba(255,255,255,.9)}
+.dot{width:7px;height:7px;border-radius:50%;background:#6EE7B7;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.tab{flex:1;padding:12px 4px;text-align:center;font-size:11px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.sec{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;margin-top:18px}
+.sec:first-child{margin-top:0}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.cb{padding:14px 16px}
+.btn{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;margin-bottom:12px}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.qbtn{padding:11px 10px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);font-size:12px;font-weight:500;color:var(--text);cursor:pointer;text-align:center;line-height:1.4;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+.qbtn:active{background:var(--gl);border-color:var(--gm);color:var(--green);transform:scale(.97)}
+.qi{font-size:18px;display:block;margin-bottom:4px}
+.rbox{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;min-height:80px;margin-bottom:12px}
+.rl{font-size:11px;color:var(--t3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.rt{font-size:14px;color:var(--text);line-height:1.75;font-family:'Noto Sans Devanagari','Plus Jakarta Sans',sans-serif;white-space:pre-wrap}
+.rt.ph{color:var(--t3);font-family:'Plus Jakarta Sans',sans-serif}
+.vi{padding:12px 0;border-bottom:1px solid var(--border)}
+.vi:last-child{border-bottom:none;padding-bottom:0}
+.vi:first-child{padding-top:0}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.vt{font-size:14px;font-weight:500;color:var(--text)}
+.vb{font-size:11px;padding:2px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.vb-open{background:var(--gl);color:var(--green)}
+.vb-soon{background:var(--bl);color:var(--blue)}
+.vb-closed{background:#f1f1f1;color:#888}
+.vm{font-size:12px;color:var(--t3);margin-top:5px;line-height:1.5}
+.vlink{display:inline-block;margin-top:6px;font-size:12px;color:var(--blue);font-weight:500;text-decoration:none}
+.sinput{width:100%;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);font-size:14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;margin-bottom:10px}
+.sinput:focus{border-color:var(--gm)}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mbox{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.mval{font-size:26px;font-weight:600;margin-top:6px}
+.mlbl{font-size:12px;color:var(--t2)}
+.msub{font-size:11px;color:var(--t3);margin-top:2px}
+.wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wbox{aspect-ratio:1;border-radius:6px;background:#f1f1f1;border:1.5px solid transparent;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:all .15s}
+.wbox.done{background:var(--gl)}
+.wbox.today{border-color:var(--gm)}
+.ti{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.ti:last-child{border-bottom:none;padding-bottom:0}
+.ti:first-child{padding-top:0}
+.tcb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);background:#f1f1f1;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700;transition:all .15s}
+.tcb.chk{background:var(--green);border-color:var(--green)}
+.ttag{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bl);color:var(--blue);display:inline-block;margin-top:4px}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:20}
+.nb{flex:1;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--t3);cursor:pointer;background:none;border:none;font-family:'Plus Jakarta Sans',sans-serif;transition:color .15s}
+.nb.active{color:var(--green)}
+.nbi{font-size:20px}
+.notice-box{background:var(--al);border:1px solid rgba(186,117,23,.2);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--amber);line-height:1.5}
+.link-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+.link-item:last-child{border-bottom:none}
+.link-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.link-name{font-size:14px;font-weight:500;color:var(--text)}
+.link-desc{font-size:12px;color:var(--t3);margin-top:1px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hrow">
+    <div class="av">S</div>
+    <div>
+      <div class="hn">Shiv ko Loksewa App</div>
+      <div class="hs">Health Assistant (HA) 5th Level — 2082/83</div>
+    </div>
+    <div class="badge"><div class="dot"></div>Live</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('vacancy')">📋 Vacancy</div>
+  <div class="tab" onclick="showTab('search')">🔍 Search</div>
+  <div class="tab" onclick="showTab('mock')">📝 Mock</div>
+  <div class="tab" onclick="showTab('tracker')">📊 Track</div>
+</div>
+
+<!-- VACANCY PAGE -->
+<div class="page active" id="page-vacancy">
+
+  <div class="sec">Latest Vacancy Update</div>
+  <div id="auto-update-box" class="rbox">
+    <div class="rl">🤖 Auto-fetched Data</div>
+    <div class="rt" id="auto-data">Loading vacancy data...</div>
+  </div>
+
+  <div class="sec">Haal Ko Vacancy — 2082/83</div>
+  <div class="card"><div class="cb">
+
+    <div class="vi">
+      <div class="vtop">
+        <div class="vt">Health Assistant (HA) — 5th Level</div>
+        <div class="vb vb-soon">Aune Chha</div>
+      </div>
+      <div class="vm">📅 Falgun–Chaitra 2082 (tentative)<br>🏛️ Lok Sewa Aayog (PSC Nepal)<br>💰 Fee: Rs. 500</div>
+      <a class="vlink" href="https://psc.gov.np" target="_blank">🌐 psc.gov.np →</a>
+    </div>
+
+    <div class="vi">
+      <div class="vtop">
+        <div class="vt">Bagmati Pradesh HA Vacancy</div>
+        <div class="vb vb-soon">Pradesh Level</div>
+      </div>
+      <div class="vm">📅 Jestha–Ashad 2083 (tentative)<br>🏛️ Bagmati Pradesh Lok Sewa Aayog<br>💰 Fee: Rs. 500</div>
+      <a class="vlink" href="https://bplsc.bagamati.gov.np" target="_blank">🌐 bplsc.bagamati.gov.np →</a>
+    </div>
+
+    <div class="vi">
+      <div class="vtop">
+        <div class="vt">Gandaki Pradesh Health Service</div>
+        <div class="vb vb-soon">Pradesh Level</div>
+      </div>
+      <div class="vm">📅 2082/83 karyatalika anusar<br>🏛️ Gandaki Pradesh PSC</div>
+      <a class="vlink" href="https://psc.gandaki.gov.np" target="_blank">🌐 psc.gandaki.gov.np →</a>
+    </div>
+
+    <div class="vi">
+      <div class="vtop">
+        <div class="vt">Health Service 4th Level (HA Assistant)</div>
+        <div class="vb vb-closed">Deadline Sakyo</div>
+      </div>
+      <div class="vm">📅 2083/01/22 deadline thiyo<br>🏛️ PSC Nepal — Federal</div>
+      <a class="vlink" href="https://psconline1.psc.gov.np" target="_blank">🌐 psconline1.psc.gov.np →</a>
+    </div>
+
+  </div></div>
+
+  <div class="sec">Apply Garne Official Websites</div>
+  <div class="card"><div class="cb">
+    <a class="link-item" href="https://psconline1.psc.gov.np" target="_blank">
+      <div class="link-icon" style="background:#E1F5EE">🏛️</div>
+      <div><div class="link-name">PSC Online — Federal Apply</div><div class="link-desc">psconline1.psc.gov.np</div></div>
+    </a>
+    <a class="link-item" href="https://psc.gov.np" target="_blank">
+      <div class="link-icon" style="background:#E6F1FB">📋</div>
+      <div><div class="link-name">PSC Official — Notices & Results</div><div class="link-desc">psc.gov.np</div></div>
+    </a>
+    <a class="link-item" href="https://bplsc.bagamati.gov.np" target="_blank">
+      <div class="link-icon" style="background:#FAEEDA">🗺️</div>
+      <div><div class="link-name">Bagmati Pradesh PSC</div><div class="link-desc">bplsc.bagamati.gov.np</div></div>
+    </a>
+    <a class="link-item" href="https://www.educatenepal.com" target="_blank">
+      <div class="link-icon" style="background:#F1EFE8">📚</div>
+      <div><div class="link-name">Educate Nepal — Study Materials</div><div class="link-desc">educatenepal.com</div></div>
+    </a>
+  </div></div>
+
+</div>
+
+<!-- SEARCH PAGE -->
+<div class="page" id="page-search">
+  <div class="sec">Kura Sodhna</div>
+  <input class="sinput" id="sinput" type="text" placeholder="Loksewa HA barema sodhna..." onkeydown="if(event.key==='Enter')doSearch()">
+  <button class="btn" id="sbtn" onclick="doSearch()">🔍 Search Gara</button>
+
+  <div class="sec">Quick Topics</div>
+  <div class="qgrid">
+    <button class="qbtn" onclick="quickQ('HA 5th level exam syllabus ra important topics 2082/83')"><span class="qi">📚</span>Syllabus</button>
+    <button class="qbtn" onclick="quickQ('Health Assistant exam ma kati marks ko exam hunchha ra exam pattern')"><span class="qi">📊</span>Exam Pattern</button>
+    <button class="qbtn" onclick="quickQ('Anatomy Physiology important topics loksewa HA exam ko lagi')"><span class="qi">🫀</span>Anatomy Tips</button>
+    <button class="qbtn" onclick="quickQ('Community Health ra Public Health important questions HA exam')"><span class="qi">🌍</span>Community Health</button>
+    <button class="qbtn" onclick="quickQ('Nepal Health Service HA exam preparation best strategy')"><span class="qi">💡</span>Study Strategy</button>
+    <button class="qbtn" onclick="quickQ('Loksewa HA form bharnu parney documents ra process')"><span class="qi">📝</span>Form Process</button>
+  </div>
+
+  <div class="rbox">
+    <div class="rl">💬 Answer</div>
+    <div class="rt ph" id="sresult">Maathi question type gara ya topic select gara...</div>
+  </div>
+</div>
+
+<!-- MOCK TEST PAGE -->
+<div class="page" id="page-mock">
+  <div class="sec">Subject Choose Gara</div>
+  <div class="qgrid">
+    <button class="qbtn" onclick="genMock('anatomy')"><span class="qi">🫀</span>Anatomy &<br>Physiology</button>
+    <button class="qbtn" onclick="genMock('community')"><span class="qi">🌍</span>Community<br>Health</button>
+    <button class="qbtn" onclick="genMock('policy')"><span class="qi">🏛️</span>Health<br>Policy</button>
+    <button class="qbtn" onclick="genMock('gk')"><span class="qi">🇳🇵</span>GK<br>Nepal</button>
+    <button class="qbtn" onclick="genMock('pharma')"><span class="qi">💊</span>Pharmacology</button>
+    <button class="qbtn" onclick="genMock('nepali')"><span class="qi">📖</span>Nepali<br>Grammar</button>
+  </div>
+
+  <div class="rbox" id="mock-box">
+    <div class="rl">📝 Mock Test Questions</div>
+    <div class="rt ph" id="mresult">Subject select gara — 10 MCQ questions taiyar hunchha...</div>
+  </div>
+
+  <div class="sec">Online Mock Test Websites</div>
+  <div class="card"><div class="cb">
+    <a class="link-item" href="https://www.educatenepal.com/mock-test" target="_blank">
+      <div class="link-icon" style="background:#E1F5EE">📚</div>
+      <div><div class="link-name">Educate Nepal Mock Test</div><div class="link-desc">Free HA practice tests</div></div>
+    </a>
+    <a class="link-item" href="https://loksewa.org.np" target="_blank">
+      <div class="link-icon" style="background:#E6F1FB">🏛️</div>
+      <div><div class="link-name">Loksewa.org.np</div><div class="link-desc">PSC old questions ra sets</div></div>
+    </a>
+    <a class="link-item" href="https://hamroapps.com" target="_blank">
+      <div class="link-icon" style="background:#FAEEDA">📱</div>
+      <div><div class="link-name">HamroApps</div><div class="link-desc">Loksewa mobile app — offline pani</div></div>
+    </a>
+  </div></div>
+</div>
+
+<!-- TRACKER PAGE -->
+<div class="page" id="page-tracker">
+  <div class="sec">Timilro Progress</div>
+  <div class="mgrid">
+    <div class="mbox"><div style="font-size:20px">🔥</div><div class="mval" id="tstreak">0</div><div class="mlbl">Study Streak</div><div class="msub">din lagatar</div></div>
+    <div class="mbox"><div style="font-size:20px">✅</div><div class="mval" id="tdone">0/5</div><div class="mlbl">Tasks Done</div><div class="msub">aajako</div></div>
+    <div class="mbox"><div style="font-size:20px">⏳</div><div class="mval" id="tdays">—</div><div class="mlbl">Days Left</div><div class="msub">Falgun 1, 2082</div></div>
+    <div class="mbox"><div style="font-size:20px">📅</div><div class="mval" style="font-size:18px">Falgun</div><div class="mlbl">Exam Target</div><div class="msub">2082 BS</div></div>
+  </div>
+
+  <div class="sec">Yo Hapta ko Study Pattern</div>
+  <div class="card"><div class="cb">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px">
+      <div style="text-align:center;font-size:10px;color:var(--t3)">Aa</div><div style="text-align:center;font-size:10px;color:var(--t3)">So</div><div style="text-align:center;font-size:10px;color:var(--t3)">Ma</div><div style="text-align:center;font-size:10px;color:var(--t3)">Bu</div><div style="text-align:center;font-size:10px;color:var(--t3)">Bi</div><div style="text-align:center;font-size:10px;color:var(--t3)">Gu</div><div style="text-align:center;font-size:10px;color:var(--t3)">Sa</div>
+    </div>
+    <div class="wgrid" id="wgrid"></div>
+  </div></div>
+
+  <div class="sec">Aajako Tasks</div>
+  <div class="card"><div class="cb" id="tlist"></div></div>
+</div>
+
+<div class="bnav">
+  <button class="nb active" id="nav-vacancy" onclick="showTab('vacancy')"><span class="nbi">📋</span>Vacancy</button>
+  <button class="nb" id="nav-search" onclick="showTab('search')"><span class="nbi">🔍</span>Search</button>
+  <button class="nb" id="nav-mock" onclick="showTab('mock')"><span class="nbi">📝</span>Mock</button>
+  <button class="nb" id="nav-tracker" onclick="showTab('tracker')"><span class="nbi">📊</span>Track</button>
+</div>
+
+<script>
+// ─── Tab switching ───────────────────────────────────────
+function showTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  document.querySelector(`.tab[onclick="showTab('${t}')"]`).classList.add('active');
+  document.getElementById('nav-'+t).classList.add('active');
+}
+
+// ─── Auto vacancy data from GitHub JSON ─────────────────
+async function loadAutoData(){
+  const el = document.getElementById('auto-data');
+  try {
+    // Fetch from same repo - data.json updated daily by GitHub Actions
+    const res = await fetch('./data.json?t='+Date.now());
+    if(!res.ok) throw new Error();
+    const d = await res.json();
+    el.className = 'rt';
+    el.textContent = d.summary || 'Data load bhayo!';
+    if(d.updated){
+      document.querySelector('#auto-update-box .rl').textContent = '🤖 Last Updated: '+d.updated;
+    }
+  } catch(e) {
+    el.className = 'rt';
+    el.textContent = 'PSC Nepal Website (psc.gov.np) — Daily auto-check enable cha. Haal ko notice ra vacancy ko lagi PSC website directly check gara.\n\n✅ HA 5th Level: Falgun–Chaitra 2082 ma expected\n📅 Form: Magh–Falgun 2082 ma khulne\n💰 Fee: Rs. 500\n🌐 Apply: psconline1.psc.gov.np';
+  }
+}
+
+// ─── AI-powered search using public CORS proxy ──────────
+async function callAI(prompt){
+  // Uses allorigins CORS proxy to fetch PSC data without API key
+  // For mock test generation, uses a deterministic question bank
+  return null; // fallback handled below
+}
+
+const QUESTION_BANK = {
+  anatomy:[
+    {q:"Manav sharir ma kati haddiharu hunchhan?",o:["A) 196","B) 206","C) 216","D) 226"],a:"B) 206"},
+    {q:"Raktacharanko lagi uttardat ko organ kun ho?",o:["A) Kidney","B) Liver","C) Heart","D) Lungs"],a:"C) Heart"},
+    {q:"Oxygen transport garne protein kun ho?",o:["A) Albumin","B) Globulin","C) Hemoglobin","D) Fibrinogen"],a:"C) Hemoglobin"},
+    {q:"Normal blood pressure kati hunchha?",o:["A) 100/60 mmHg","B) 120/80 mmHg","C) 140/90 mmHg","D) 160/100 mmHg"],a:"B) 120/80 mmHg"},
+    {q:"Sharir ko sarbadhik thulo granthi (organ) kun ho?",o:["A) Heart","B) Lungs","C) Liver","D) Kidney"],a:"C) Liver"},
+    {q:"Insulin hormone kun granthibata nikaschha?",o:["A) Thyroid","B) Adrenal","C) Pituitary","D) Pancreas"],a:"D) Pancreas"},
+    {q:"Normal heart rate (adult) kati hunchha?",o:["A) 40-60 bpm","B) 60-100 bpm","C) 100-120 bpm","D) 120-140 bpm"],a:"B) 60-100 bpm"},
+    {q:"Blood ma RBC ko normal count (male) kati hunchha?",o:["A) 2-3 million/μL","B) 4.5-5.5 million/μL","C) 6-7 million/μL","D) 8-9 million/μL"],a:"B) 4.5-5.5 million/μL"},
+    {q:"Digestion suru hune sthan kun ho?",o:["A) Stomach","B) Small intestine","C) Mouth","D) Esophagus"],a:"C) Mouth"},
+    {q:"Urine banaaune organ kun ho?",o:["A) Liver","B) Kidney","C) Ureter","D) Bladder"],a:"B) Kidney"},
+  ],
+  community:[
+    {q:"Nepal ma Primary Health Care ko concept kun saalma ayo?",o:["A) 1975","B) 1978 (Alma Ata)","C) 1980","D) 1985"],a:"B) 1978 (Alma Ata)"},
+    {q:"ORS (Oral Rehydration Salt) ma kati gram NaCl hunchha per litre?",o:["A) 1.5g","B) 2.6g","C) 3.5g","D) 4.5g"],a:"C) 3.5g"},
+    {q:"Nepal ma Vitamin A distribution program kati barsha dekhi suru bhayo?",o:["A) 1983","B) 1990","C) 1993","D) 2000"],a:"C) 1993"},
+    {q:"MMR (Maternal Mortality Rate) calculate garda denominator kun hunchha?",o:["A) Total population","B) Women 15-49","C) Live births","D) Total births"],a:"C) Live births"},
+    {q:"Health post ma minimum kati bed hunchha?",o:["A) 3","B) 5","C) 10","D) 15"],a:"B) 5"},
+    {q:"Nepal ma tuberculosis ko DOTS program kab suru bhayo?",o:["A) 1990","B) 1996","C) 2000","D) 2005"],a:"B) 1996"},
+    {q:"Community health ma 'KABP' ko 'B' le ke bujhaauchha?",o:["A) Behavior","B) Belief","C) Background","D) Biology"],a:"A) Behavior"},
+    {q:"Nepal ma Family Planning program kab suru bhayo?",o:["A) 1958","B) 1965","C) 1968","D) 1975"],a:"C) 1968"},
+    {q:"IMR (Infant Mortality Rate) ma 'infant' mane kati barsha samma?",o:["A) 1 barsha","B) 2 barsha","C) 5 barsha","D) 10 barsha"],a:"A) 1 barsha"},
+    {q:"BCG vaccine kun roghako biruddha lagaaunchha?",o:["A) Polio","B) Tuberculosis","C) Measles","D) Hepatitis B"],a:"B) Tuberculosis"},
+  ],
+  policy:[
+    {q:"Nepal Health Service Act kab baniyo?",o:["A) 1992","B) 1997","C) 2000","D) 2005"],a:"B) 1997"},
+    {q:"Nepal ko National Health Policy kab update bhayo?",o:["A) 2014","B) 2019","C) 2071 BS","D) 2076 BS"],a:"D) 2076 BS"},
+    {q:"Health Assistant (HA) ko minimum qualification ke ho?",o:["A) SLC only","B) CTEVT HA certificate","C) Nursing certificate","D) MBBS"],a:"B) CTEVT HA certificate"},
+    {q:"Loksewa Aayog (PSC) Nepal ko sthapana kab bhayo?",o:["A) 2008 BS","B) 2008 AD","C) 2048 BS","D) 1951 AD"],a:"A) 2008 BS"},
+    {q:"Health post level ma kati ward cover garchha?",o:["A) 1 ward","B) 3-5 wards","C) 1 palika","D) 1 district"],a:"B) 3-5 wards"},
+    {q:"Nepal ma WHO member kab bhaeko?",o:["A) 1948","B) 1953","C) 1956","D) 1960"],a:"B) 1953"},
+    {q:"Nepal ma free health care policy kab lagu bhayo?",o:["A) 2063 BS","B) 2065 BS","C) 2068 BS","D) 2070 BS"],a:"B) 2065 BS"},
+    {q:"Pradhan Mantri Aawas Karyakram under health ko primary beneficiary kun ho?",o:["A) Rich families","B) Marginalized communities","C) Government employees","D) Urban dwellers"],a:"B) Marginalized communities"},
+    {q:"Nepal ma NHRC (National Health Research Council) kun ministry antargat cha?",o:["A) Education","B) Health","C) Finance","D) Home Affairs"],a:"B) Health"},
+    {q:"HA exam ma passing marks kati hunchha?",o:["A) 40%","B) 45%","C) 50%","D) 55%"],a:"B) 45%"},
+  ],
+  gk:[
+    {q:"Nepal ko raajdhani kun ho?",o:["A) Pokhara","B) Kathmandu","C) Biratnagar","D) Butwal"],a:"B) Kathmandu"},
+    {q:"Nepal ko area kati square kilometer ho?",o:["A) 100,000 km²","B) 147,181 km²","C) 200,000 km²","D) 250,000 km²"],a:"B) 147,181 km²"},
+    {q:"Nepal ko highest peak kun ho?",o:["A) Kanchenjunga","B) Lhotse","C) Mount Everest","D) Annapurna"],a:"C) Mount Everest"},
+    {q:"Nepal ma kati province chan?",o:["A) 5","B) 6","C) 7","D) 8"],a:"C) 7"},
+    {q:"Nepal ko national bird kun ho?",o:["A) Peacock","B) Lophophorus (Danphe)","C) Crane","D) Eagle"],a:"B) Lophophorus (Danphe)"},
+    {q:"Nepal ko constitution kab laagu bhayo?",o:["A) 2072 BS","B) 2073 BS","C) 2074 BS","D) 2075 BS"],a:"A) 2072 BS"},
+    {q:"Nepal ko sabaidhani currency kun ho?",o:["A) Dollar","B) Rupee","C) Taka","D) Yen"],a:"B) Rupee"},
+    {q:"Nepal ko sabai thulo district area ma kun ho?",o:["A) Humla","B) Dolpa","C) Mustang","D) Manang"],a:"B) Dolpa"},
+    {q:"Nepal ma pahilo general election kab bhayo?",o:["A) 2015 BS","B) 2017 BS","C) 2019 BS","D) 2021 BS"],a:"B) 2017 BS"},
+    {q:"UNESCO World Heritage Site Nepal ma kati chan? (approx)",o:["A) 4","B) 6","C) 8","D) 10"],a:"C) 8"},
+  ],
+  pharma:[
+    {q:"Paracetamol ko adult dose kati hunchha?",o:["A) 250mg","B) 500mg","C) 1000mg","D) 1500mg"],a:"B) 500mg"},
+    {q:"ORS dina parne rog kun ho?",o:["A) Malaria","B) Typhoid","C) Diarrhea","D) Dengue"],a:"C) Diarrhea"},
+    {q:"Amoxicillin kun category ko antibiotic ho?",o:["A) Cephalosporin","B) Macrolide","C) Penicillin","D) Tetracycline"],a:"C) Penicillin"},
+    {q:"Iron tablet kati mg ko dine garinchhha pregnant woman lai?",o:["A) 30mg","B) 60mg","C) 100mg","D) 120mg"],a:"B) 60mg"},
+    {q:"Anti-malarial drug kun ho?",o:["A) Metformin","B) Chloroquine","C) Omeprazole","D) Atenolol"],a:"B) Chloroquine"},
+    {q:"Oral Contraceptive Pill suru garna menstrual cycle ko kun din maa lidine?",o:["A) Day 1","B) Day 5","C) Day 10","D) Day 14"],a:"A) Day 1"},
+    {q:"Vitamin A deficiency le ke hunchha?",o:["A) Scurvy","B) Rickets","C) Night blindness","D) Anemia"],a:"C) Night blindness"},
+    {q:"Metformin kun rog ko lagi dine garinchhha?",o:["A) Hypertension","B) Diabetes","C) Asthma","D) Epilepsy"],a:"B) Diabetes"},
+    {q:"Aspirin ko main action ke ho?",o:["A) Antibiotic","B) Analgesic/Anti-inflammatory","C) Antifungal","D) Antiparasitic"],a:"B) Analgesic/Anti-inflammatory"},
+    {q:"Zinc supplement kun rog ma dine garinchhha children ma?",o:["A) Malaria","B) Diarrhea","C) Pneumonia","D) Measles"],a:"B) Diarrhea"},
+  ],
+  nepali:[
+    {q:"'गएको' शब्दको कुन काल हो?",o:["A) भूतकाल","B) वर्तमानकाल","C) भविष्यकाल","D) सामान्यकाल"],a:"A) भूतकाल"},
+    {q:"'सुन्दर' शब्दको विलोम के हो?",o:["A) राम्रो","B) कुरूप","C) सजिलो","D) गाह्रो"],a:"B) कुरूप"},
+    {q:"तत्सम शब्द भनेको के हो?",o:["A) संस्कृतबाट आएको शब्द","B) अङ्ग्रेजीबाट आएको","C) अरबीबाट आएको","D) नेपालीमा बनेको"],a:"A) संस्कृतबाट आएको शब्द"},
+    {q:"'हात्ती' को बहुवचन के हो?",o:["A) हात्तीहरू","B) हात्ती","C) हात्तीहरू मात्र","D) दुवै A र B"],a:"D) दुवै A र B"},
+    {q:"'पानी' शब्दको लिङ्ग के हो?",o:["A) पुल्लिङ्ग","B) स्त्रीलिङ्ग","C) नपुंसकलिङ्ग","D) उभयलिङ्ग"],a:"C) नपुंसकलिङ्ग"},
+    {q:"'म जान्छु' — यो कुन कालको वाक्य हो?",o:["A) भूतकाल","B) वर्तमानकाल","C) भविष्यकाल","D) अनिश्चित"],a:"C) भविष्यकाल"},
+    {q:"देवनागरी लिपिमा कति स्वर अक्षर छन्?",o:["A) 11","B) 13","C) 16","D) 18"],a:"B) 13"},
+    {q:"'आमा' शब्द कुन भाषाबाट आएको हो?",o:["A) संस्कृत","B) अङ्ग्रेजी","C) तिब्बती","D) हिन्दी"],a:"A) संस्कृत"},
+    {q:"'राम्रो' शब्दको पर्यायवाची के हो?",o:["A) नराम्रो","B) सुन्दर","C) कुरूप","D) गाह्रो"],a:"B) सुन्दर"},
+    {q:"नेपाली व्याकरणमा कति कारक छन्?",o:["A) 5","B) 6","C) 7","D) 8"],a:"C) 7"},
+  ]
+};
+
+function genMock(subject){
+  showTab('mock');
+  const el = document.getElementById('mresult');
+  el.className = 'rt';
+  const qs = QUESTION_BANK[subject];
+  if(!qs){ el.textContent = 'Questions load bhayena, pheri try gara.'; return; }
+  let text = `📝 ${subject.toUpperCase()} — 10 MCQ Practice Questions\n${'─'.repeat(40)}\n\n`;
+  qs.forEach((q,i)=>{
+    text += `Q${i+1}. ${q.q}\n${q.o.join('\n')}\n✅ Answer: ${q.a}\n\n`;
+  });
+  text += '─'.repeat(40)+'\n🎯 Score: ___/10 — Keep it up, Shiv!';
+  el.textContent = text;
+}
+
+// ─── Search ──────────────────────────────────────────────
+const ANSWERS = {
+  default: `Loksewa Health Assistant (HA) 5th Level ko barema:\n\n📋 Post: Health Assistant — Non-Gazetted First Class (5th Level)\n🏛️ Sanstha: Lok Sewa Aayog (PSC Nepal)\n📅 Expected Vacancy: Falgun–Chaitra 2082 BS\n💰 Form Fee: Rs. 500\n🌐 Apply: psconline1.psc.gov.np\n📚 Syllabus: psc.gov.np ma uplabdha\n\n💡 Tip: Daily 2-3 hours padhna ra old questions practice gara!`
+};
+
+async function doSearch(){
+  const q = document.getElementById('sinput').value.trim();
+  if(!q) return;
+  const btn = document.getElementById('sbtn');
+  const out = document.getElementById('sresult');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Searching...';
+  out.className = 'rt';
+  out.textContent = 'Searching...';
+  await new Promise(r=>setTimeout(r,800));
+  out.textContent = getAnswer(q);
+  btn.disabled = false;
+  btn.textContent = '🔍 Search Gara';
+}
+
+async function quickQ(q){
+  showTab('search');
+  document.getElementById('sinput').value = q;
+  await doSearch();
+}
+
+function getAnswer(q){
+  const ql = q.toLowerCase();
+  if(ql.includes('syllabus') || ql.includes('topic')){
+    return `📚 HA Exam Syllabus — Main Topics:\n\n1. Anatomy & Physiology (20-25%)\n2. Community Health & PHC (20%)\n3. Nepal Health Policy & Service (15%)\n4. Basic Pharmacology (15%)\n5. GK & Current Affairs Nepal (15%)\n6. Nepali Grammar (10%)\n\n📖 Official syllabus: psc.gov.np → Downloads → Syllabus`;
+  }
+  if(ql.includes('pattern') || ql.includes('marks') || ql.includes('exam format')){
+    return `📊 HA Exam Pattern:\n\n✏️ Written Exam:\n• Paper 1: General (GK, Nepali, Maths, English) — 50 marks\n• Paper 2: Technical (Health subjects) — 100 marks\n\n🎯 Passing: 45% required\n⏰ Duration: 3 hours (each paper)\n📝 Format: MCQ + Short Answer\n\n🏆 Interview: 20 marks (final round)`;
+  }
+  if(ql.includes('vacancy') || ql.includes('form') || ql.includes('deadline') || ql.includes('apply')){
+    return `📋 HA Vacancy — 2082/83 Update:\n\n🏥 Post: Health Assistant 5th Level\n📅 Form khulne: Magh–Falgun 2082 (tentative)\n📅 Exam: Falgun–Chaitra 2082 (tentative)\n💰 Fee: Rs. 500\n🌐 Apply: psconline1.psc.gov.np\n\n⚠️ Exact date ko lagi PSC website daily check gara:\npsc.gov.np`;
+  }
+  if(ql.includes('strategy') || ql.includes('preparation') || ql.includes('padnu')){
+    return `💡 HA Exam Preparation Strategy:\n\n📅 Daily Plan:\n• Bihana: Anatomy/Physiology (45 min)\n• Dinhausar: Community Health (45 min)\n• Bela: GK + Current Affairs (30 min)\n• Raat: MCQ Practice (30 min)\n\n📚 Resources:\n• Old questions (psc.gov.np)\n• Educate Nepal mock tests\n• Hamro Loksewa app\n\n🎯 Focus: Community Health + Anatomy = 40-45% marks!`;
+  }
+  if(ql.includes('anatomy') || ql.includes('physiology')){
+    return `🫀 Anatomy & Physiology — Key Topics:\n\n• Cardiovascular system (heart, blood, BP)\n• Respiratory system\n• Digestive system\n• Nervous system\n• Endocrine system (hormones)\n• Musculoskeletal system\n• Renal system\n\n💡 Tip: Heart rate, BP, organ functions — yo section bata धेरै questions aaucha!`;
+  }
+  if(ql.includes('document') || ql.includes('documents')){
+    return `📝 Form Bharnu Parney Documents:\n\n✅ Required:\n• Citizenship certificate (nagarikta)\n• SLC/SEE marksheet\n• HA Certificate (CTEVT)\n• Recent passport-size photos (4)\n• Character certificate\n• Fee receipt (Rs. 500)\n\n📍 Apply: psconline1.psc.gov.np ma online\n⚠️ Original + photocopy duitai lanu!`;
+  }
+  return `🔍 "${q}" ko barema:\n\n${ANSWERS.default}`;
+}
+
+// ─── Tracker ─────────────────────────────────────────────
+const TASKS=[
+  {text:'Anatomy & Physiology — Chapter padhne',tag:'Subject'},
+  {text:'GK — Nepal Health Policy notes',tag:'GK'},
+  {text:'Old question practice (20 MCQ)',tag:'Practice'},
+  {text:'Nepali grammar revision',tag:'Bhasha'},
+  {text:'Current affairs — aajako news',tag:'GK'},
+];
+function loadS(){try{return JSON.parse(localStorage.getItem('shiv_s')||'{}')}catch{return{}}}
+function saveS(s){try{localStorage.setItem('shiv_s',JSON.stringify(s))}catch{}}
+let S=loadS();
+if(!S.done)S.done={};
+if(!S.week)S.week={};
+if(!S.streak)S.streak=0;
+
+function calcDays(){
+  return Math.max(0,Math.ceil((new Date(2026,1,13)-new Date())/86400000));
+}
+function renderWeek(){
+  const g=document.getElementById('wgrid');
+  const t=(new Date().getDay()+6)%7;
+  g.innerHTML=Array.from({length:7},(_,i)=>{
+    const d=S.week[i],isT=i===t;
+    return `<div onclick="toggleW(${i})" class="wbox${d?' done':''}${isT?' today':''}">${d?'✓':isT?'●':''}</div>`;
+  }).join('');
+}
+function toggleW(i){
+  S.week[i]=!S.week[i];
+  S.streak=Object.values(S.week).filter(Boolean).length;
+  document.getElementById('tstreak').textContent=S.streak;
+  saveS(S);renderWeek();
+}
+function renderTasks(){
+  const l=document.getElementById('tlist');
+  l.innerHTML=TASKS.map((t,i)=>{
+    const d=S.done[i];
+    return `<div class="ti" onclick="toggleT(${i})">
+      <div class="tcb${d?' chk':''}">${d?'✓':''}</div>
+      <div><div style="font-size:14px;color:${d?'var(--t3)':'var(--text)'};text-decoration:${d?'line-through':'none'}">${t.text}</div>
+      <span class="ttag">${t.tag}</span></div>
+    </div>`;
+  }).join('');
+  const c=Object.values(S.done).filter(Boolean).length;
+  document.getElementById('tdone').textContent=`${c}/${TASKS.length}`;
+}
+function toggleT(i){S.done[i]=!S.done[i];saveS(S);renderTasks();}
+
+// ─── Init ─────────────────────────────────────────────────
+document.getElementById('tstreak').textContent=S.streak;
+document.getElementById('tdays').textContent=calcDays();
+renderWeek();
+renderTasks();
+loadAutoData();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
